@@ -21,18 +21,27 @@ let activeAccount = null;
 
 // Initialize MSAL if available
 try {
-  if (typeof msalConfig !== 'undefined' && window.msal) {
-    msalInstance = new msal.PublicClientApplication(msalConfig);
+  if (window.msal && window.msalConfig) {
+    msalInstance = new msal.PublicClientApplication(window.msalConfig);
     const accounts = msalInstance.getAllAccounts();
     if (accounts && accounts.length > 0) {
       activeAccount = accounts[0];
       accountNameEl.textContent = activeAccount.username || activeAccount.name || '';
       signOutBtn.disabled = false;
       signInBtn.disabled = true;
+      uploadClientBtn.disabled = false;
     }
+  } else {
+    const msg = !window.msal ? 'MSAL library not loaded.' : 'MSAL configuration not loaded.';
+    console.warn(msg);
+    status.textContent = msg + ' Please check public/msal-config.js and the MSAL script include.';
+    signInBtn.disabled = true;
+    uploadClientBtn.disabled = true;
   }
 } catch (e) {
-  console.warn('MSAL not configured', e);
+  console.warn('MSAL initialization error', e);
+  status.textContent = 'MSAL initialization error: ' + (e.message || e);
+  signInBtn.disabled = true;
 }
 
 function supportsSpeech() {
@@ -105,15 +114,23 @@ saveBtn.onclick = async () => {
 };
 
 signInBtn.onclick = async () => {
-  if (!msalInstance) { alert('MSAL not configured. Copy public/msal-config.js and fill values.'); return; }
+  if (!msalInstance) {
+    const msg = 'MSAL is not available. Confirm msal-browser script is loaded and public/msal-config.js defines window.msalConfig.';
+    alert(msg);
+    console.warn(msg);
+    return;
+  }
   try {
-    const resp = await msalInstance.loginPopup(msalLoginRequest);
+    const resp = await msalInstance.loginPopup(window.msalLoginRequest || msalLoginRequest);
     activeAccount = resp.account;
     accountNameEl.textContent = activeAccount.username || activeAccount.name || '';
     signOutBtn.disabled = false;
     signInBtn.disabled = true;
     uploadClientBtn.disabled = false;
-  } catch (e) { console.error(e); alert('Sign-in failed'); }
+  } catch (e) {
+    console.error('MSAL loginPopup error', e);
+    alert('Sign-in failed: ' + (e.errorMessage || e.message || e));
+  }
 };
 
 signOutBtn.onclick = async () => {
