@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MediScribe AI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main>
+    <h1>MediScribe AI — Recorder</h1>
+
+    <section id="user-section">
+      <label>Name: <input id="name" /></label>
+      <label>User ID: <input id="userId" /></label>
+      <button id="checkUser">Check/Create User</button>
+      <div id="userStatus"></div>
+    </section>
+
+    <section id="recorder">
+      <button id="startBtn">Start Recording</button>
+      <button id="stopBtn" disabled>Stop</button>
+      <div id="status"></div>
+      <h3>Transcript</h3>
+      <pre id="transcript"></pre>
+      <button id="saveBtn" disabled>Save to Server</button>
+      <button id="uploadClientBtn" disabled>Upload to SharePoint (Client)</button>
+      <div style="margin-top:8px">
+        <button id="signInBtn">Sign In</button>
+        <button id="signOutBtn" disabled>Sign Out</button>
+        <span id="accountName" style="margin-left:8px"></span>
+      </div>
+    </section>
+
+    <section id="categories">
+      <h3>Categories</h3>
+      <div id="cats"></div>
+    </section>
+  </main>
+  <script src="https://alcdn.msauth.net/browser/2.45.0/js/msal-browser.min.js"></script>
+  <script src="msal-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
